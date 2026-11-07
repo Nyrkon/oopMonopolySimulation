@@ -1,3 +1,10 @@
+#map.py
+#Vojtech Mudra 8.11.2026
+
+#oopMonopolySimulation
+
+#Imports
+
 TileName = [
     "GO",
     "Mediterranean Avenue",
