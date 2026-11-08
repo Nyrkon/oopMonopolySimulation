@@ -39,6 +39,7 @@ def CheckTile(j):
     players[j].buyHouse(tiles)
     players[j].taxOrJail(tiles[players[j].position])
     players[j].trade(tiles)
+    players[j].checkBankruptcy(tiles)
 
 
 display = gui.MonopolyGUI(tiles, players)
@@ -47,6 +48,8 @@ display = gui.MonopolyGUI(tiles, players)
 round = 0
 while (round < roundLimit): 
     for j in range(playerNumbers):
+        if(players[j].bankrupt == True):
+            continue
         players[j].move(0)
         print(f"Player {players[j].number} moved to position {players[j].position} and has {players[j].money} money.")
         CheckTile(j)

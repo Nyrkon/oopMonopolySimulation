@@ -19,11 +19,16 @@ class Agent:
         self.sameDice = False
         self.jailed = False
         self.jailFreeCards = 0
+        self.jailCount = 0
+        self.bankrupt = False
+        self.tradeCushion = 1//3 #Jaka si averze k riziku
+        self.buyHouseCushion = -500 #Jaka si averze k riziku
 
     def move(self, jailCount):
         if(jailCount == 1):
             self.position = 10
             self.jailed = True
+            self.jailCount = 0
         else:
             if(not self.jailed):
                 dice1 = random.randint(1, 6)
@@ -63,7 +68,7 @@ class Agent:
                             self.position = self.position + self.step
 
     def buy(self, currentTile, tiles):
-        if(self.position in map.BuildingsData and self.money >= map.BuildingsData[self.position]["price"] and currentTile.owner == None):
+        if(self.position in map.BuildingsData and self.money+self.buyHouseCushion >= map.BuildingsData[self.position]["price"] and currentTile.owner == None):
             currentTile.changeOwner(self)
             self.money -= map.BuildingsData[self.position]["price"]
 
@@ -129,6 +134,7 @@ class Agent:
                 if(card["action"] == "jail"):
                     self.position = card["target"]
                     self.jailed = True
+                    self.jailCount = 0
                     print(f"Player {self.number} went to jail and is now at position {self.position}.")
                 if(card["action"] == "move_exact"):
                     self.position = card["target"]
@@ -149,6 +155,7 @@ class Agent:
                 if(card["action"] == "jail"):
                     self.position = card["target"]
                     self.jailed = True
+                    self.jailCount = 0
                     print(f"Player {self.number} went to jail and is now at position {self.position}.")
                 if(card["action"] == "move_exact"):
                     if(self.position>card["target"]):
@@ -169,13 +176,14 @@ class Agent:
                 print(f"Player {self.number} paid {map.ActionTiles[self.position]['amount']} tax and has {self.money} money left.")
             if(map.ActionTiles[self.position]["action"] == "go_to_jail"):
                 self.position = 10
+                self.jailCount = 0
                 self.jailed = True
                 print(f"Player {self.number} went to jail and is now at position {self.position}.")
 
     def buyHouse(self, tiles):
         for i in range(40):
             if(i in map.BuildingsData and tiles[i].owner == self and tiles[i].monopoly == True and tiles[i].level < 5 and i != 12 and i != 28 and i != 5 and i != 15 and i != 25 and i != 35):
-                if(self.money >= map.BuildingsData[i]["house_cost"]):
+                if(self.money+self.buyHouseCushion >= map.BuildingsData[i]["house_cost"]):
                     self.money -= map.BuildingsData[i]["house_cost"]
                     tiles[i].level += 1
                     print(f"Player {self.number} bought a house for {map.BuildingsData[i]['name']} and has {self.money} money left.")
@@ -207,7 +215,7 @@ class Agent:
             for i in range(40):
                 if(i in map.BuildingsData and tiles[i].group == "Brown" and tiles[i].owner != self and tiles[i].owner != None):
                     tradePremium = random.randint(3, 10)
-                    if(self.money >= map.BuildingsData[i]["price"] * tradePremium):
+                    if(self.money*self.tradeCushion >= map.BuildingsData[i]["price"] * tradePremium):
                         self.money -= map.BuildingsData[i]["price"] * tradePremium
                         tiles[i].owner.money += map.BuildingsData[i]["price"] * tradePremium
                         tiles[i].changeOwner(self)
@@ -231,7 +239,7 @@ class Agent:
                     for i in range(40):
                         if(i in map.BuildingsData and tiles[i].group == "Light Blue" and tiles[i].owner != self and tiles[i].owner != None):
                             tradePremium = random.randint(3, 10)
-                            if(self.money >= map.BuildingsData[i]["price"] * tradePremium):
+                            if(self.money*self.tradeCushion >= map.BuildingsData[i]["price"] * tradePremium):
                                 self.money -= map.BuildingsData[i]["price"] * tradePremium
                                 tiles[i].owner.money += map.BuildingsData[i]["price"] * tradePremium
                                 tiles[i].changeOwner(self)
@@ -253,7 +261,7 @@ class Agent:
                     for i in range(40):
                         if(i in map.BuildingsData and tiles[i].group == "Pink" and tiles[i].owner != self and tiles[i].owner != None):
                             tradePremium = random.randint(3, 10)
-                            if(self.money >= map.BuildingsData[i]["price"] * tradePremium):
+                            if(self.money*self.tradeCushion >= map.BuildingsData[i]["price"] * tradePremium):
                                 self.money -= map.BuildingsData[i]["price"] * tradePremium
                                 tiles[i].owner.money += map.BuildingsData[i]["price"] * tradePremium
                                 tiles[i].changeOwner(self)
@@ -275,7 +283,7 @@ class Agent:
                     for i in range(40):
                         if(i in map.BuildingsData and tiles[i].group == "Orange" and tiles[i].owner != self and tiles[i].owner != None):
                             tradePremium = random.randint(3, 10)
-                            if(self.money >= map.BuildingsData[i]["price"] * tradePremium):
+                            if(self.money*self.tradeCushion >= map.BuildingsData[i]["price"] * tradePremium):
                                 self.money -= map.BuildingsData[i]["price"] * tradePremium
                                 tiles[i].owner.money += map.BuildingsData[i]["price"] * tradePremium
                                 tiles[i].changeOwner(self)
@@ -297,7 +305,7 @@ class Agent:
                     for i in range(40):
                         if(i in map.BuildingsData and tiles[i].group == "Red" and tiles[i].owner != self and tiles[i].owner != None):
                             tradePremium = random.randint(3, 10)
-                            if(self.money >= map.BuildingsData[i]["price"] * tradePremium):
+                            if(self.money*self.tradeCushion >= map.BuildingsData[i]["price"] * tradePremium):
                                 self.money -= map.BuildingsData[i]["price"] * tradePremium
                                 tiles[i].owner.money += map.BuildingsData[i]["price"] * tradePremium
                                 tiles[i].changeOwner(self)
@@ -319,7 +327,7 @@ class Agent:
                     for i in range(40):
                         if(i in map.BuildingsData and tiles[i].group == "Yellow" and tiles[i].owner != self and tiles[i].owner != None):
                             tradePremium = random.randint(3, 10)
-                            if(self.money >= map.BuildingsData[i]["price"] * tradePremium):
+                            if(self.money*self.tradeCushion >= map.BuildingsData[i]["price"] * tradePremium):
                                 self.money -= map.BuildingsData[i]["price"] * tradePremium
                                 tiles[i].owner.money += map.BuildingsData[i]["price"] * tradePremium
                                 tiles[i].changeOwner(self)
@@ -341,7 +349,7 @@ class Agent:
                     for i in range(40):
                         if(i in map.BuildingsData and tiles[i].group == "Green" and tiles[i].owner != self and tiles[i].owner != None):
                             tradePremium = random.randint(3, 10)
-                            if(self.money >= map.BuildingsData[i]["price"] * tradePremium):
+                            if(self.money*self.tradeCushion >= map.BuildingsData[i]["price"] * tradePremium):
                                 self.money -= map.BuildingsData[i]["price"] * tradePremium
                                 tiles[i].owner.money += map.BuildingsData[i]["price"] * tradePremium
                                 tiles[i].changeOwner(self)
@@ -363,7 +371,7 @@ class Agent:
                     for i in range(40):
                         if(i in map.BuildingsData and tiles[i].group == "Dark Blue" and tiles[i].owner != self and tiles[i].owner != None):
                             tradePremium = random.randint(3, 10)
-                            if(self.money >= map.BuildingsData[i]["price"] * tradePremium):
+                            if(self.money*self.tradeCushion >= map.BuildingsData[i]["price"] * tradePremium):
                                 self.money -= map.BuildingsData[i]["price"] * tradePremium
                                 tiles[i].owner.money += map.BuildingsData[i]["price"] * tradePremium
                                 tiles[i].changeOwner(self)
@@ -382,11 +390,23 @@ class Agent:
                                 print(f"Player {self.number} traded for {map.BuildingsData[i]['name']} and has {self.money} money left.")
             
         
-    def sell():
-        pass
+    def sell(self, tiles):
+        for i in range(40):
+            if(i in map.BuildingsData and tiles[i].owner == self):
+                self.money += map.BuildingsData[i]["price"] // 2
+                tiles[i].owner = None
+                tiles[i].monopoly = False
+                tiles[i].level = 0
+                print(f"Player {self.number} sold {map.BuildingsData[i]['name']} for {map.BuildingsData[i]['price'] // 2} and has {self.money} money left.")
+            if(self.money >= 0):
+                return 0
+        if(self.money<0):
+            self.bankrupt = True    
+            self.money = -1  
 
-    def bankrupt():
-        pass
+    def checkBankruptcy(self, tiles):
+        if(self.money <0):
+            self.sell(tiles)
 
 #Define Tile class
 class Tile:
