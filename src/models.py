@@ -62,10 +62,20 @@ class Agent:
                         else:
                             self.position = self.position + self.step
 
-    def buy(self, currentTile):
+    def buy(self, currentTile, tiles):
         if(self.position in map.BuildingsData and self.money >= map.BuildingsData[self.position]["price"] and currentTile.owner == None):
             currentTile.changeOwner(self)
             self.money -= map.BuildingsData[self.position]["price"]
+            for i in range(40):
+                if(i in map.BuildingsData and tiles[i].owner == self and tiles[i].group == currentTile.group):
+                    monopolisable = True
+                else:
+                    monopolisable = False
+                    break
+            if(monopolisable):
+                for j in range(40):
+                    if(tiles[j].group == currentTile.group and tiles[j].owner == self):
+                        tiles[j].monopoly = True
             print(f"Player {self.number} bought {map.BuildingsData[self.position]['name']} for {map.BuildingsData[self.position]['price']} and has {self.money} money left.")
         else:
             pass
@@ -74,9 +84,14 @@ class Agent:
         if(self.position in map.BuildingsData and currentTile.owner != None and currentTile.owner != self and currentTile.mortgage == False):
             #Tady bude muset byt podminka na zbankrovovani hrace
             if(currentTile.group != "Railroad" and currentTile.group != "Utility"):
-                self.money -= currentTile.rent[currentTile.level]
-                currentTile.owner.money += currentTile.rent[currentTile.level]
-                print(f"Player {self.number} paid {currentTile.rent[currentTile.level]} rent for {currentTile.name} to {currentTile.owner.number} and has {self.money} money left.")
+                if(currentTile.monopoly & currentTile.level == 0):
+                    self.money -= currentTile.rent[0] * 2
+                    currentTile.owner.money += currentTile.rent[0] * 2
+                    print(f"Player {self.number} paid {currentTile.rent[0] * 2} rent for {currentTile.name} to {currentTile.owner.number} and has {self.money} money left.")
+                else:
+                    self.money -= currentTile.rent[currentTile.level]
+                    currentTile.owner.money += currentTile.rent[currentTile.level]
+                    print(f"Player {self.number} paid {currentTile.rent[currentTile.level]} rent for {currentTile.name} to {currentTile.owner.number} and has {self.money} money left.")
             elif(currentTile.group == "Railroad"):
                 pozice = [5, 15, 25, 35]
                 pocetVlastnenychZeleznic = 0
@@ -151,6 +166,16 @@ class Agent:
                 self.position = 10
                 self.jailed = True
                 print(f"Player {self.number} went to jail and is now at position {self.position}.")
+
+    def buyHouse(self, tiles):
+        for i in range(40):
+            if(i in map.BuildingsData and tiles[i].owner == self and tiles[i].monopoly == True and tiles[i].level < 5):
+                if(self.money >= map.BuildingsData[i]["house_cost"]):
+                    self.money -= map.BuildingsData[i]["house_cost"]
+                    tiles[i].level += 1
+                    print(f"Player {self.number} bought a house for {map.BuildingsData[i]['name']} and has {self.money} money left.")
+        pass
+
     def sell():
         pass
 
@@ -176,6 +201,7 @@ class Building(Tile):
         self.rent = rent
         self.group = group
         self.level = 0
+        self.monopoly = False
 
     def changeOwner(self, newOwner):
         self.owner = newOwner

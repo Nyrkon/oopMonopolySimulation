@@ -35,7 +35,8 @@ for i in range(40):
 def CheckTile(j):
     players[j].payRent(tiles[players[j].position], tiles)
     players[j].drawCard(tiles[players[j].position])
-    players[j].buy(tiles[players[j].position])
+    players[j].buy(tiles[players[j].position], tiles)
+    players[j].buyHouse(tiles)
     players[j].taxOrJail(tiles[players[j].position])
 
 display = gui.MonopolyGUI(tiles, players)
@@ -65,7 +66,7 @@ for j in range(playerNumbers):
 
 for k in range(40):
     if hasattr(tiles[k], 'owner') and tiles[k].owner is not None:
-        print(f"Tile {tiles[k].number} is owned by player {tiles[k].owner.number}.")
+        print(f"Tile {tiles[k].number} is owned by player {tiles[k].owner.number} at level {tiles[k].level}.")
     if hasattr(tiles[k], 'owner') and tiles[k].owner is None:
         print(f"Tile {tiles[k].number} is not owned by any player.")
 
