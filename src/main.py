@@ -38,6 +38,8 @@ def CheckTile(j):
     players[j].buy(tiles[players[j].position], tiles)
     players[j].buyHouse(tiles)
     players[j].taxOrJail(tiles[players[j].position])
+    players[j].trade(tiles)
+
 
 display = gui.MonopolyGUI(tiles, players)
 
