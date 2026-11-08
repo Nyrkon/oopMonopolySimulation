@@ -36,15 +36,21 @@ class Tile:
 #Define Building class
 class Building(Tile):
 
-    def __init__(self, price, rent):
+    def __init__(self, number, name, price, rent, color, level):
+        super().__init__(number, name)
         self.owner = None
         self.mortgage = False
         self.price = price
         self.rent = rent
+        self.color = color
+        self.level = level
 
     def changeOwner(self, newOwner):
         self.owner = newOwner
 
 class ActionTile(Tile):
-    pass
+    def __init__(self,number, name, actionType, amount):
+        super().__init__(number, name)
+        self.actionType = actionType
+        self.amount = amount
 
