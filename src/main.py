@@ -6,6 +6,7 @@
 #Imports
 import models
 import map
+import gui
 
 #Generate game
 players = []
@@ -36,13 +37,16 @@ def CheckTile(j):
     players[j].drawCard(tiles[players[j].position])
     players[j].buy(tiles[players[j].position])
 
+display = gui.MonopolyGUI(tiles, players)
+
 #Main game loop
 round = 0
 while (round < roundLimit): 
     for j in range(playerNumbers):
         players[j].move()
         print(f"Player {players[j].number} moved to position {players[j].position} and has {players[j].money} money.")
-        CheckTile(j)      
+        CheckTile(j)
+        display.update_view()
     round += 1
 
 #Game results
@@ -58,3 +62,5 @@ for k in range(40):
 
 winner = max(players, key=lambda p: p.money)
 print(f"Winner is player {winner.number} with {winner.money} money.")
+
+display.show_final()
