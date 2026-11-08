@@ -13,7 +13,7 @@ players = []
 tiles = []
 playerNumbers = 4
 startingMoney = 1500
-roundLimit = 10
+roundLimit = 100
 
 #Generate players
 for i in range(playerNumbers):
@@ -36,6 +36,7 @@ def CheckTile(j):
     players[j].payRent(tiles[players[j].position], tiles)
     players[j].drawCard(tiles[players[j].position])
     players[j].buy(tiles[players[j].position])
+    players[j].taxOrJail(tiles[players[j].position])
 
 display = gui.MonopolyGUI(tiles, players)
 
@@ -43,10 +44,18 @@ display = gui.MonopolyGUI(tiles, players)
 round = 0
 while (round < roundLimit): 
     for j in range(playerNumbers):
-        players[j].move()
+        players[j].move(0)
         print(f"Player {players[j].number} moved to position {players[j].position} and has {players[j].money} money.")
         CheckTile(j)
         display.update_view()
+        if(players[j].sameDice):
+            players[j].move(0)
+            print(f"Player {players[j].number} moved to position {players[j].position} and has {players[j].money} money.")
+            CheckTile(j)
+            display.update_view()
+            if(players[j].sameDice):
+                players[j].move(1)
+                print("Player rolled doubles again and went to jail!")
     round += 1
 
 #Game results

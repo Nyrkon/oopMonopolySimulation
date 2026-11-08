@@ -16,14 +16,51 @@ class Agent:
         self.position = 0
         self.money = money
         self.step = 0
+        self.sameDice = False
+        self.jailed = False
+        self.jailFreeCards = 0
 
-    def move(self):
-        self.step = random.randint(1, 6) + random.randint(1, 6)
-        if self.position + self.step >= 40:
-            self.position = (self.position + self.step) % 40
-            self.money += 200  # Collect $200 for passing GO
+    def move(self, jailCount):
+        if(jailCount == 1):
+            self.position = 10
+            self.jailed = True
         else:
-            self.position = self.position + self.step        
+            if(not self.jailed):
+                dice1 = random.randint(1, 6)
+                dice2 = random.randint(1, 6)
+                self.sameDice = dice1 == dice2
+                self.step = dice1 + dice2
+                if self.position + self.step >= 40:
+                    self.position = (self.position + self.step) % 40
+                    self.money += 200  # Collect $200 for passing GO
+                else:
+                    self.position = self.position + self.step
+            else:
+                if(self.jailFreeCards > 0):
+                    self.jailFreeCards -= 1
+                    self.jailed = False
+                    dice1 = random.randint(1, 6)
+                    dice2 = random.randint(1, 6)
+                    self.step = dice1 + dice2
+                    if self.position + self.step >= 40:
+                        self.position = (self.position + self.step) % 40
+                        self.money += 200  # Collect $200 for passing GO
+                    else:
+                        self.position = self.position + self.step
+                elif(self.money >= 50):
+                    self.money -= 50
+                    self.jailed = False
+                else:
+                    dice1 = random.randint(1, 6)
+                    dice2 = random.randint(1, 6)
+                    if dice1 == dice2:
+                        self.jailed = False
+                        self.step = dice1 + dice2
+                        if self.position + self.step >= 40:
+                            self.position = (self.position + self.step) % 40
+                            self.money += 200  # Collect $200 for passing GO
+                        else:
+                            self.position = self.position + self.step
 
     def buy(self, currentTile):
         if(self.position in map.BuildingsData and self.money >= map.BuildingsData[self.position]["price"] and currentTile.owner == None):
@@ -71,11 +108,16 @@ class Agent:
                     print(f"Player {self.number} received {card["amount"]} money and has {self.money} money left.")
                 if(card["action"] == "jail"):
                     self.position = card["target"]
+                    self.jailed = True
                     print(f"Player {self.number} went to jail and is now at position {self.position}.")
                 if(card["action"] == "move_exact"):
                     self.position = card["target"]
                     self.money += 200
                     print(f"Player {self.number} moved to position {self.position} and has {self.money} money left.")
+                if(card["action"] == "jail_free"):
+                    self.jailFreeCards += 1
+                    print(f"Player {self.number} received a jail free card and has {self.jailFreeCards} jail free cards left.")
+                pass
 
             if(currentTile.name == "Chance"):
                 card = cards.ChanceCards[random.randint(0, len(cards.ChanceCards) - 1)]
@@ -86,16 +128,29 @@ class Agent:
                     print(f"Player {self.number} received {card["amount"]} money and has {self.money} money left.")
                 if(card["action"] == "jail"):
                     self.position = card["target"]
+                    self.jailed = True
                     print(f"Player {self.number} went to jail and is now at position {self.position}.")
                 if(card["action"] == "move_exact"):
                     if(self.position>card["target"]):
                         self.money += 200
                     self.position = card["target"]    
                     print(f"Player {self.number} moved to position {self.position} and has {self.money} money left.")
+                if(card["action"] == "jail_free"):
+                    self.jailFreeCards += 1
+                    print(f"Player {self.number} received a jail free card and has {self.jailFreeCards} jail free cards left.")
                 pass
         else:    
             pass
 
+    def taxOrJail(self, currentTile):
+        if(self.position in map.ActionTiles):
+            if(map.ActionTiles[self.position]["action"] == "pay_tax"):
+                self.money += map.ActionTiles[self.position]["amount"]
+                print(f"Player {self.number} paid {map.ActionTiles[self.position]['amount']} tax and has {self.money} money left.")
+            if(map.ActionTiles[self.position]["action"] == "go_to_jail"):
+                self.position = 10
+                self.jailed = True
+                print(f"Player {self.number} went to jail and is now at position {self.position}.")
     def sell():
         pass
 
