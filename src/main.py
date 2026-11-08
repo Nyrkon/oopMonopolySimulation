@@ -12,7 +12,7 @@ players = []
 tiles = []
 playerNumbers = 4
 startingMoney = 1500
-roundLimit = 5
+roundLimit = 10
 
 #Generate players
 for i in range(playerNumbers):
@@ -32,8 +32,8 @@ for i in range(40):
 #Start a game
 #Check player's options after moving to a tile
 def CheckTile(j):
-    players[j].payRent(tiles[players[j].position])
-    #players[j].drawCard()
+    players[j].payRent(tiles[players[j].position], tiles)
+    players[j].drawCard(tiles[players[j].position])
     players[j].buy(tiles[players[j].position])
 
 #Main game loop
@@ -45,3 +45,16 @@ while (round < roundLimit):
         CheckTile(j)      
     round += 1
 
+#Game results
+print("Game over!")
+for j in range(playerNumbers):
+    print(f"Player {players[j].number} has {players[j].money} money.")
+
+for k in range(40):
+    if hasattr(tiles[k], 'owner') and tiles[k].owner is not None:
+        print(f"Tile {tiles[k].number} is owned by player {tiles[k].owner.number}.")
+    if hasattr(tiles[k], 'owner') and tiles[k].owner is None:
+        print(f"Tile {tiles[k].number} is not owned by any player.")
+
+winner = max(players, key=lambda p: p.money)
+print(f"Winner is player {winner.number} with {winner.money} money.")

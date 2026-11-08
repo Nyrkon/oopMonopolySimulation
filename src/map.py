@@ -16,7 +16,7 @@ TileName = [
     "Chance",
     "Vermont Avenue",
     "Connecticut Avenue",
-    "In Jail / Just Visiting",
+    "In Jail",
     "St. Charles Place",
     "Electric Company",
     "States Avenue",
@@ -118,7 +118,7 @@ BuildingsData = {
         "price": 150,
         "house_cost": 0,
         "mortgage": 75,
-        "rent_multipliers": [4, 10],  # 4x hod při 1 vlastněné, 10x při obou
+        "rent_multipliers": [4, 10], 
     },
     13: {
         "name": "States Avenue",
@@ -313,7 +313,7 @@ ActionTiles = {
         "amount": 0,
     },
     10: {
-        "name": "In Jail / Just Visiting",
+        "name": "In Jail",
         "action": "just_visiting",  # Běžná návštěva (pokud hráč není poslán)
         "amount": 0,
     },
