@@ -1,3 +1,11 @@
+#cards.py
+#Vojtech Mudra 8.11.2026
+
+#oopMonopolySimulation
+
+#Imports
+
+
 ComunityChestCards = [
     {
         "id": 1,
