@@ -8,12 +8,16 @@ import models
 import map
 
 #Generate game
+players = []
+tiles = []
 playerNumbers = 4
 startingMoney = 1500
+roundLimit = 10
 
 #Generate players
 for i in range(playerNumbers):
     player = models.Agent(i, startingMoney)
+    players.append(player)
     print(f"Player {player.number} has {player.money} money and is at position {player.position}.")
 
 #Generate map
@@ -23,3 +27,12 @@ for i in range(40):
     else:
         tile = models.ActionTile(i, map.ActionTiles[i]["name"], map.ActionTiles[i]["action"], map.ActionTiles[i]["amount"])
     print(f"Tile {tile.number} is named {tile.name}.")
+    tiles.append(tile)
+
+#Start a game
+round = 0
+while (round < roundLimit): 
+    for j in range(playerNumbers):
+        players[j].move()
+        print(f"Player {players[j].number} moved to position {players[j].position} and has {players[j].money} money.")
+    round += 1
