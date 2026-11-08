@@ -5,6 +5,7 @@
 
 #Imports
 import random
+import map
 
 #Define Agent class
 class Agent:
@@ -20,17 +21,28 @@ class Agent:
             self.position = (self.position + step) % 40
             self.money += 200  # Collect $200 for passing GO
         else:
-            self.position = self.position + step
-        
+            self.position = self.position + step        
 
-    def buy():
-        pass
+    def buy(self, currentTile):
+        if(self.position in map.BuildingsData and self.money >= map.BuildingsData[self.position]["price"] and currentTile.owner == None):
+            currentTile.changeOwner(self)
+            self.money -= map.BuildingsData[self.position]["price"]
+            print(f"Player {self.number} bought {map.BuildingsData[self.position]['name']} for {map.BuildingsData[self.position]['price']} and has {self.money} money left.")
+        else:
+            pass
+            
 
     def sell():
         pass
 
-    def payRent():
-        pass
+    def payRent(self, currentTile):
+        if(self.position in map.BuildingsData and currentTile.owner != None and currentTile.owner != self.number and currentTile.mortgage == False):
+            #Tady bude muset byt podminka na zbankrovovani hrace
+            self.money -= map.BuildingsData[self.position]["rent"][currentTile.level]
+            currentTile.owner.money += map.BuildingsData[self.position]["rent"][currentTile.level]
+            print(f"Player {self.number} paid {map.BuildingsData[self.position]['rent'][currentTile.level]} rent for {map.BuildingsData[self.position]['name']} to {currentTile.owner.number} and has {self.money} money left.")
+        else:
+            pass
 
     def bankrupt():
         pass
@@ -49,14 +61,14 @@ class Tile:
 #Define Building class
 class Building(Tile):
 
-    def __init__(self, number, name, price, rent, color, level):
+    def __init__(self, number, name, price, rent, color):
         super().__init__(number, name)
         self.owner = None
         self.mortgage = False
         self.price = price
         self.rent = rent
         self.color = color
-        self.level = level
+        self.level = 0
 
     def changeOwner(self, newOwner):
         self.owner = newOwner
