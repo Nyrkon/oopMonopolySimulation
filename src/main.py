@@ -14,10 +14,13 @@ tiles = []
 playerNumbers = 4
 startingMoney = 1500
 roundLimit = 100
+tradeCushion = 3
+buyHouseCushion = -500
+
 
 #Generate players
 for i in range(playerNumbers):
-    player = models.Agent(i, startingMoney)
+    player = models.Agent(i, startingMoney, tradeCushion, buyHouseCushion)
     players.append(player)
     print(f"Player {player.number} has {player.money} money and is at position {player.position}.")
 
@@ -33,8 +36,8 @@ for i in range(40):
 #Start a game
 #Check player's options after moving to a tile
 def CheckTile(j):
-    players[j].payRent(tiles[players[j].position], tiles)
     players[j].drawCard(tiles[players[j].position])
+    players[j].payRent(tiles[players[j].position], tiles)
     players[j].buy(tiles[players[j].position], tiles)
     players[j].buyHouse(tiles)
     players[j].taxOrJail(tiles[players[j].position])
@@ -61,7 +64,7 @@ while (round < roundLimit):
             display.update_view()
             if(players[j].sameDice):
                 players[j].move(1)
-                print("Player rolled doubles again and went to jail!")
+                print(f"Player {players[j].number} rolled doubles again and went to jail!")
     round += 1
 
 #Game results

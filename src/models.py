@@ -4,6 +4,7 @@
 #oopMonopolySimulation
 
 #Imports
+from collections import Counter
 import random
 import map
 import cards
@@ -11,7 +12,7 @@ import cards
 #Define Agent class
 class Agent:
 
-    def __init__(self, number, money):
+    def __init__(self, number, money,tradeCushion,buyHouseCushion):
         self.number = number
         self.position = 0
         self.money = money
@@ -21,8 +22,8 @@ class Agent:
         self.jailFreeCards = 0
         self.jailCount = 0
         self.bankrupt = False
-        self.tradeCushion = 3 #Jaka si averze k riziku
-        self.buyHouseCushion = -500 #Jaka si averze k riziku
+        self.tradeCushion = tradeCushion #Jaka si averze k riziku
+        self.buyHouseCushion = buyHouseCushion #Jaka si averze k riziku
 
     def move(self, jailCount):
         if(jailCount == 1):
@@ -192,219 +193,49 @@ class Agent:
         pass
 
     def trade(self, tiles):
-        brown, lightBlue, pink, orange, red, yellow, green, darkBlue = 0, 0, 0, 0, 0, 0, 0, 0
+        total = Counter(tile.group for tile in tiles if isinstance(tile, Building))
+        owned = Counter(tile.group for tile in self.ownedBuildings(tiles))
 
-        for i in range(40):
-            if(i in map.BuildingsData and tiles[i].owner == self and tiles[i].group == "Brown"): brown += 1
-            if(i in map.BuildingsData and tiles[i].owner == self and tiles[i].group == "Light Blue"): lightBlue += 1
-            if(i in map.BuildingsData and tiles[i].owner == self and tiles[i].group == "Pink"): pink += 1
-            if(i in map.BuildingsData and tiles[i].owner == self and tiles[i].group == "Orange"): orange += 1
-            if(i in map.BuildingsData and tiles[i].owner == self and tiles[i].group == "Red"): red += 1
-            if(i in map.BuildingsData and tiles[i].owner == self and tiles[i].group == "Yellow"): yellow += 1
-            if(i in map.BuildingsData and tiles[i].owner == self and tiles[i].group == "Green"): green += 1
-            if(i in map.BuildingsData and tiles[i].owner == self and tiles[i].group == "Dark Blue"): darkBlue += 1
+        for group in total:
+            if owned[group] + 1 == total[group]:        
+                for tile in tiles:
+                     if isinstance(tile, Building) and tile.group == group and tile.owner != self and tile.owner != None:
+                        tradePremium = random.randint(3, 10)
+                        if(self.money >= tile.price * tradePremium*self.tradeCushion):
+                            self.money -= tile.price * tradePremium
+                            tile.owner.money += tile.price * tradePremium
+                            tile.changeOwner(self)
 
-        total_brown = sum(1 for data in map.BuildingsData.values() if data.get("group") == "Brown")
-        total_lightBlue = sum(1 for data in map.BuildingsData.values() if data.get("group") == "Light Blue")
-        total_pink = sum(1 for data in map.BuildingsData.values() if data.get("group") == "Pink")
-        total_orange = sum(1 for data in map.BuildingsData.values() if data.get("group") == "Orange")
-        total_red = sum(1 for data in map.BuildingsData.values() if data.get("group") == "Red")
-        total_yellow = sum(1 for data in map.BuildingsData.values() if data.get("group") == "Yellow")
-        total_green = sum(1 for data in map.BuildingsData.values() if data.get("group") == "Green")
-        total_darkBlue = sum(1 for data in map.BuildingsData.values() if data.get("group") == "Dark Blue")
+                            monopolisable = all(t.owner == self for t in tiles if isinstance(t, Building) and t.group == group)
 
-        if(brown + 1 == total_brown): 
-            for i in range(40):
-                if(i in map.BuildingsData and tiles[i].group == "Brown" and tiles[i].owner != self and tiles[i].owner != None):
-                    tradePremium = random.randint(3, 10)
-                    if(self.money >= map.BuildingsData[i]["price"] * tradePremium*self.tradeCushion):
-                        self.money -= map.BuildingsData[i]["price"] * tradePremium
-                        tiles[i].owner.money += map.BuildingsData[i]["price"] * tradePremium
-                        tiles[i].changeOwner(self)
+                            if(monopolisable):
+                                for t in tiles:
+                                    if isinstance(t, Building) and t.group == group:
+                                        t.monopoly = True
+                                
+                                print(f"Player {self.number} completed a monopoly on {group}!")
 
-                        monopolisable = True
-                        for j in range(40):
-                            if(j in map.BuildingsData and map.BuildingsData[j]["group"] == "Brown"):
-                                if tiles[j].owner != self:
-                                    monopolisable = False
-                                    break #Nekdo cizi ma stejnou barvu, neni monopoly
-                        if(monopolisable):
-                            for k in range(40):
-                                if(k in map.BuildingsData and tiles[k].group == "Brown" and tiles[k].owner == self):
-                                    tiles[k].monopoly = True
-                            
-                            print(f"Player {self.number} completed a monopoly on Brown!")
+                            print(f"Player {self.number} traded for {tile.name} and has {self.money} money left.")
 
-                        print(f"Player {self.number} traded for {map.BuildingsData[i]['name']} and has {self.money} money left.")
-
-        if(lightBlue + 1 == total_lightBlue): 
-                    for i in range(40):
-                        if(i in map.BuildingsData and tiles[i].group == "Light Blue" and tiles[i].owner != self and tiles[i].owner != None):
-                            tradePremium = random.randint(3, 10)
-                            if(self.money >= map.BuildingsData[i]["price"] * tradePremium*self.tradeCushion):
-                                self.money -= map.BuildingsData[i]["price"] * tradePremium
-                                tiles[i].owner.money += map.BuildingsData[i]["price"] * tradePremium
-                                tiles[i].changeOwner(self)
-                                monopolisable = True
-                                for j in range(40):
-                                    if(j in map.BuildingsData and map.BuildingsData[j]["group"] == "Light Blue"):
-                                        if tiles[j].owner != self:
-                                            monopolisable = False
-                                            break #Nekdo cizi ma stejnou barvu, neni monopoly
-                                if(monopolisable):
-                                    for k in range(40):
-                                        if(k in map.BuildingsData and tiles[k].group == "Light Blue" and tiles[k].owner == self):
-                                            tiles[k].monopoly = True
-                                    
-                                    print(f"Player {self.number} completed a monopoly on Light Blue!")
-                                print(f"Player {self.number} traded for {map.BuildingsData[i]['name']} and has {self.money} money left.")
-
-        if(pink + 1 == total_pink): 
-                    for i in range(40):
-                        if(i in map.BuildingsData and tiles[i].group == "Pink" and tiles[i].owner != self and tiles[i].owner != None):
-                            tradePremium = random.randint(3, 10)
-                            if(self.money >= map.BuildingsData[i]["price"] * tradePremium*self.tradeCushion):
-                                self.money -= map.BuildingsData[i]["price"] * tradePremium
-                                tiles[i].owner.money += map.BuildingsData[i]["price"] * tradePremium
-                                tiles[i].changeOwner(self)
-                                monopolisable = True
-                                for j in range(40):
-                                    if(j in map.BuildingsData and map.BuildingsData[j]["group"] == "Pink"):
-                                        if tiles[j].owner != self:
-                                            monopolisable = False
-                                            break #Nekdo cizi ma stejnou barvu, neni monopoly
-                                if(monopolisable):
-                                    for k in range(40):
-                                        if(k in map.BuildingsData and tiles[k].group == "Pink" and tiles[k].owner == self):
-                                            tiles[k].monopoly = True
-                                    
-                                    print(f"Player {self.number} completed a monopoly on Pink!")
-                                print(f"Player {self.number} traded for {map.BuildingsData[i]['name']} and has {self.money} money left.")
-
-        if(orange + 1 == total_orange):
-                    for i in range(40):
-                        if(i in map.BuildingsData and tiles[i].group == "Orange" and tiles[i].owner != self and tiles[i].owner != None):
-                            tradePremium = random.randint(3, 10)
-                            if(self.money >= map.BuildingsData[i]["price"] * tradePremium*self.tradeCushion):
-                                self.money -= map.BuildingsData[i]["price"] * tradePremium
-                                tiles[i].owner.money += map.BuildingsData[i]["price"] * tradePremium
-                                tiles[i].changeOwner(self)
-                                monopolisable = True
-                                for j in range(40):
-                                    if(j in map.BuildingsData and map.BuildingsData[j]["group"] == "Orange"):
-                                        if tiles[j].owner != self:
-                                            monopolisable = False
-                                            break #Nekdo cizi ma stejnou barvu, neni monopoly
-                                if(monopolisable):
-                                    for k in range(40):
-                                        if(k in map.BuildingsData and tiles[k].group == "Orange" and tiles[k].owner == self):
-                                            tiles[k].monopoly = True
-                                    
-                                    print(f"Player {self.number} completed a monopoly on Orange!")
-                                print(f"Player {self.number} traded for {map.BuildingsData[i]['name']} and has {self.money} money left.")
-
-        if(red + 1 == total_red):
-                    for i in range(40):
-                        if(i in map.BuildingsData and tiles[i].group == "Red" and tiles[i].owner != self and tiles[i].owner != None):
-                            tradePremium = random.randint(3, 10)
-                            if(self.money >= map.BuildingsData[i]["price"] * tradePremium*self.tradeCushion):
-                                self.money -= map.BuildingsData[i]["price"] * tradePremium
-                                tiles[i].owner.money += map.BuildingsData[i]["price"] * tradePremium
-                                tiles[i].changeOwner(self)
-                                monopolisable = True
-                                for j in range(40):
-                                    if(j in map.BuildingsData and map.BuildingsData[j]["group"] == "Red"):
-                                        if tiles[j].owner != self:
-                                            monopolisable = False
-                                            break #Nekdo cizi ma stejnou barvu, neni monopoly
-                                if(monopolisable):
-                                    for k in range(40):
-                                        if(k in map.BuildingsData and tiles[k].group == "Red" and tiles[k].owner == self):
-                                            tiles[k].monopoly = True
-                                    
-                                    print(f"Player {self.number} completed a monopoly on Red!")
-                                print(f"Player {self.number} traded for {map.BuildingsData[i]['name']} and has {self.money} money left.")
-
-        if(yellow + 1 == total_yellow):
-                    for i in range(40):
-                        if(i in map.BuildingsData and tiles[i].group == "Yellow" and tiles[i].owner != self and tiles[i].owner != None):
-                            tradePremium = random.randint(3, 10)
-                            if(self.money >= map.BuildingsData[i]["price"] * tradePremium*self.tradeCushion):
-                                self.money -= map.BuildingsData[i]["price"] * tradePremium
-                                tiles[i].owner.money += map.BuildingsData[i]["price"] * tradePremium
-                                tiles[i].changeOwner(self)
-                                monopolisable = True
-                                for j in range(40):
-                                    if(j in map.BuildingsData and map.BuildingsData[j]["group"] == "Yellow"):
-                                        if tiles[j].owner != self:
-                                            monopolisable = False
-                                            break #Nekdo cizi ma stejnou barvu, neni monopoly
-                                if(monopolisable):
-                                    for k in range(40):
-                                        if(k in map.BuildingsData and tiles[k].group == "Yellow" and tiles[k].owner == self):
-                                            tiles[k].monopoly = True
-                                    
-                                    print(f"Player {self.number} completed a monopoly on Yellow!")
-                                print(f"Player {self.number} traded for {map.BuildingsData[i]['name']} and has {self.money} money left.")
-
-        if(green + 1 == total_green):
-                    for i in range(40):
-                        if(i in map.BuildingsData and tiles[i].group == "Green" and tiles[i].owner != self and tiles[i].owner != None):
-                            tradePremium = random.randint(3, 10)
-                            if(self.money >= map.BuildingsData[i]["price"] * tradePremium*self.tradeCushion):
-                                self.money -= map.BuildingsData[i]["price"] * tradePremium
-                                tiles[i].owner.money += map.BuildingsData[i]["price"] * tradePremium
-                                tiles[i].changeOwner(self)
-                                monopolisable = True
-                                for j in range(40):
-                                    if(j in map.BuildingsData and map.BuildingsData[j]["group"] == "Green"):
-                                        if tiles[j].owner != self:
-                                            monopolisable = False
-                                            break #Nekdo cizi ma stejnou barvu, neni monopoly
-                                if(monopolisable):
-                                    for k in range(40):
-                                        if(k in map.BuildingsData and tiles[k].group == "Green" and tiles[k].owner == self):
-                                            tiles[k].monopoly = True
-                                    
-                                    print(f"Player {self.number} completed a monopoly on Green!")
-                                print(f"Player {self.number} traded for {map.BuildingsData[i]['name']} and has {self.money} money left.")
-
-        if(darkBlue + 1 == total_darkBlue):
-                    for i in range(40):
-                        if(i in map.BuildingsData and tiles[i].group == "Dark Blue" and tiles[i].owner != self and tiles[i].owner != None):
-                            tradePremium = random.randint(3, 10)
-                            if(self.money >= map.BuildingsData[i]["price"] * tradePremium*self.tradeCushion):
-                                self.money -= map.BuildingsData[i]["price"] * tradePremium
-                                tiles[i].owner.money += map.BuildingsData[i]["price"] * tradePremium
-                                tiles[i].changeOwner(self)
-                                monopolisable = True
-                                for j in range(40):
-                                    if(j in map.BuildingsData and map.BuildingsData[j]["group"] == "Dark Blue"):
-                                        if tiles[j].owner != self:
-                                            monopolisable = False
-                                            break #Nekdo cizi ma stejnou barvu, neni monopoly
-                                if(monopolisable):
-                                    for k in range(40):
-                                        if(k in map.BuildingsData and tiles[k].group == "Dark Blue" and tiles[k].owner == self):
-                                            tiles[k].monopoly = True
-                                    
-                                    print(f"Player {self.number} completed a monopoly on Dark Blue!")
-                                print(f"Player {self.number} traded for {map.BuildingsData[i]['name']} and has {self.money} money left.")
-            
+        
         
     def sell(self, tiles):
         for i in range(40):
-            if(i in map.BuildingsData and tiles[i].owner == self):
+            if(i in map.BuildingsData and tiles[i].owner == self and tiles[i].level > 0):
+                tiles[i].level -= 1
+                self.money += map.BuildingsData[i]["house_cost"] // 2
+                print(f"Player {self.number} sold a house on {map.BuildingsData[i]['name']} and has {self.money} money left.")
+            elif(i in map.BuildingsData and tiles[i].owner == self and tiles[i].level == 0):
                 self.money += map.BuildingsData[i]["price"] // 2
                 tiles[i].owner = None
                 tiles[i].monopoly = False
-                tiles[i].level = 0
                 print(f"Player {self.number} sold {map.BuildingsData[i]['name']} for {map.BuildingsData[i]['price'] // 2} and has {self.money} money left.")
             if(self.money >= 0):
                 return 0
         if(self.money<0):
             self.bankrupt = True    
             self.money = -1  
+            print(f"Player {self.number} is bankrupt.")
 
     def checkBankruptcy(self, tiles):
         if(self.money <0):
