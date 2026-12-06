@@ -26,6 +26,7 @@ class Agent:
         self.buyHouseCushion = buyHouseCushion #Jaka si averze k riziku
 
     def move(self, jailCount):
+        self.sameDice = False
         if(jailCount == 1):
             self.position = 10
             self.jailed = True
@@ -133,7 +134,7 @@ class Agent:
                 if(card["action"] == "money"):
                     #Tady bude muset byt podminka na zbankrovovani hrace
                     self.money += card["amount"]
-                    print(f"Player {self.number} received {card["amount"]} money and has {self.money} money left.")
+                    print(f"Player {self.number} received {card['amount']} money and has {self.money} money left.")
                 if(card["action"] == "jail"):
                     self.position = card["target"]
                     self.jailed = True
@@ -154,7 +155,7 @@ class Agent:
                 if(card["action"] == "money"):
                     #Tady bude muset byt podminka na zbankrovovani hrace
                     self.money += card["amount"]
-                    print(f"Player {self.number} received {card["amount"]} money and has {self.money} money left.")
+                    print(f"Player {self.number} received {card['amount']} money and has {self.money} money left.")
                 if(card["action"] == "jail"):
                     self.position = card["target"]
                     self.jailed = True
@@ -217,7 +218,10 @@ class Agent:
 
                             print(f"Player {self.number} traded for {tile.name} and has {self.money} money left.")
 
-        
+    def ownedBuildings(self, tiles):
+        for tile in tiles:
+            if isinstance(tile, Building) and tile.owner == self:
+                yield tile
         
     def sell(self, tiles):
         for i in range(40):
