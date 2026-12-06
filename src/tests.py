@@ -1,4 +1,4 @@
-#test.py
+#tests.py
 #Vojtech Mudra 6.12.2026
 
 #oopMonopolySimulation

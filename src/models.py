@@ -95,7 +95,6 @@ class Agent:
 
     def payRent(self, currentTile,tile):
         if(self.position in map.BuildingsData and currentTile.owner != None and currentTile.owner != self and currentTile.mortgage == False):
-            #Tady bude muset byt podminka na zbankrovovani hrace
             if(currentTile.group != "Railroad" and currentTile.group != "Utility"):
                 if(currentTile.monopoly and currentTile.level == 0):
                     self.money -= currentTile.rent[0] * 2
@@ -106,14 +105,14 @@ class Agent:
                     currentTile.owner.money += currentTile.rent[currentTile.level]
                     print(f"Player {self.number} paid {currentTile.rent[currentTile.level]} rent for {currentTile.name} to {currentTile.owner.number} and has {self.money} money left.")
             elif(currentTile.group == "Railroad"):
-                pozice = [5, 15, 25, 35]
-                pocetVlastnenychZeleznic = 0
-                for i in range(len(pozice)):
-                    if(tile[pozice[i]].owner == currentTile.owner):
-                        pocetVlastnenychZeleznic += 1
-                self.money -= currentTile.rent[pocetVlastnenychZeleznic - 1]
-                currentTile.owner.money += currentTile.rent[pocetVlastnenychZeleznic - 1]
-                print(f"Player {self.number} paid {currentTile.rent[pocetVlastnenychZeleznic - 1]} rent for {currentTile.name} to {currentTile.owner.number} and has {self.money} money left.")
+                railroadPositions  = [5, 15, 25, 35]
+                ownedRailroads  = 0
+                for i in range(len(railroadPositions )):
+                    if(tile[railroadPositions [i]].owner == currentTile.owner):
+                        ownedRailroads  += 1
+                self.money -= currentTile.rent[ownedRailroads  - 1]
+                currentTile.owner.money += currentTile.rent[ownedRailroads  - 1]
+                print(f"Player {self.number} paid {currentTile.rent[ownedRailroads  - 1]} rent for {currentTile.name} to {currentTile.owner.number} and has {self.money} money left.")
             elif(currentTile.group == "Utility"):
                 if(tile[12].owner == tile[28].owner):
                     self.money -= self.step * map.BuildingsData[self.position]["rent_multipliers"][1]
@@ -276,7 +275,7 @@ class Building(Tile):
     def changeOwner(self, newOwner):
         self.owner = newOwner
 
-#Inherence
+#Inheritance
 class ActionTile(Tile):
     def __init__(self,number, name, actionType, amount):
         super().__init__(number, name)
