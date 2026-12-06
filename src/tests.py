@@ -40,26 +40,33 @@ def testPayRent():
     assert player1.money == 1498
     assert player2.money == 1502
 
-def testDrawCard():
-    player = Agent(0, 1500, 0, 0)
-    player.position = 2
+def testTrade():
+    player1 = Agent(0, 1500, 0, 0)
+    player2 = Agent(0, 1500, 0, 0)
+    i = 9
+    tile = tiles[i]
+    tiles[6].owner = player1
+    tiles[8].owner = player1
+    tiles[9].owner = player2  
+    tile.level = 0
 
-    player.drawCard(tiles[player.position])
-    print(f"Player {player.number} has {player.money} money after drawing a card.")
+    player1.trade(tiles)
 
-    #assert player.money == 1500
+    assert tile.owner == player1
+    assert player1.money <= 1500 - tile.price
+    assert player2.money >= 1500 + tile.price
 
 
 def testBuy():
     player = Agent(0, 1500, 0, 0)
-    i = 1
+    i = 19
     tile = tiles[i]   
 
     player.position = i
     player.buy(tile, tiles)
 
-    #assert tile.owner == player
-    #assert player.money == 1440 
+    assert tile.owner == player
+    assert player.money == 1300 
 
 def testBankruptcy():
     player = Agent(0, -100, 0, 0)
@@ -72,7 +79,7 @@ def testBankruptcy():
 if __name__ == "__main__":
     testNewPlayer()
     testPayRent()
-    testDrawCard()
+    testTrade()
     testBuy()
     testBankruptcy()
     print("Všechny testy prošly.")
