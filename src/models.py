@@ -10,6 +10,7 @@ import map
 import cards
 
 #Define Agent class
+#Abstract class
 class Agent:
 
     def __init__(self, number, money,tradeCushion,buyHouseCushion):
@@ -194,7 +195,7 @@ class Agent:
         pass
 
     def trade(self, tiles):
-        total = Counter(tile.group for tile in tiles if isinstance(tile, Building))
+        total = Counter(tile.group for tile in tiles if isinstance(tile, Building)) #Iterator
         owned = Counter(tile.group for tile in self.ownedBuildings(tiles))
 
         for group in total:
@@ -246,6 +247,10 @@ class Agent:
             self.money = -1
             print(f"Player {self.number} is bankrupt.")
 
+    #Abstract methods
+    def mortgageProperty(self, tile):
+        raise NotImplementedError
+        
 #Define Tile class
 class Tile:
     
@@ -255,6 +260,7 @@ class Tile:
 
 
 #Define Building class
+#Inherence
 class Building(Tile):
 
     def __init__(self, number, name, price, rent, group):
@@ -270,6 +276,7 @@ class Building(Tile):
     def changeOwner(self, newOwner):
         self.owner = newOwner
 
+#Inherence
 class ActionTile(Tile):
     def __init__(self,number, name, actionType, amount):
         super().__init__(number, name)

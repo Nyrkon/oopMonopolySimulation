@@ -80,6 +80,7 @@ for k in range(40):
     if hasattr(tiles[k], 'owner') and tiles[k].owner is None:
         print(f"Tile {tiles[k].number} is not owned by any player.")
 
+#Lambda calculus
 winner = max(players, key=lambda p: p.money)
 print(f"Winner is player {winner.number} with {winner.money} money.")
 

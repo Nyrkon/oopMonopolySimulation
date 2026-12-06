@@ -49,6 +49,7 @@ class MonopolyGUI:
         # 1. Vykreslíme desku pouze jednou
         self._draw_static_elements()
 
+    #Encapsulation
     def _get_tile_coords(self, index, size=10):
         if index <= 10: return (size - index, 0)
         elif index <= 20: return (0, index - 10)
