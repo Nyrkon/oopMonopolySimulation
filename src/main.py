@@ -13,7 +13,7 @@ players = []
 tiles = []
 playerNumbers = 4
 startingMoney = 1500
-roundLimit = 100
+roundLimit = 1000
 tradeCushion = 3
 buyHouseCushion = -500
 
@@ -57,15 +57,17 @@ while (round < roundLimit):
         print(f"Player {players[j].number} moved to position {players[j].position} and has {players[j].money} money.")
         CheckTile(j)
         display.update_view()
-        if(players[j].sameDice):
+        if(players[j].sameDice and not players[j].bankrupt and not players[j].jailed):
             players[j].move(0)
             print(f"Player {players[j].number} moved to position {players[j].position} and has {players[j].money} money.")
             CheckTile(j)
             display.update_view()
-            if(players[j].sameDice):
+            if(players[j].sameDice and not players[j].bankrupt and not players[j].jailed):
                 players[j].move(1)
                 print(f"Player {players[j].number} rolled doubles again and went to jail!")
     round += 1
+    if sum(1 for p in players if not p.bankrupt) == 1:
+        break
 
 #Game results
 print("Game over!")

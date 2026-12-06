@@ -223,27 +223,28 @@ class Agent:
             if isinstance(tile, Building) and tile.owner == self:
                 yield tile
         
-    def sell(self, tiles):
-        for i in range(40):
-            if(i in map.BuildingsData and tiles[i].owner == self and tiles[i].level > 0):
-                tiles[i].level -= 1
-                self.money += map.BuildingsData[i]["house_cost"] // 2
-                print(f"Player {self.number} sold a house on {map.BuildingsData[i]['name']} and has {self.money} money left.")
-            elif(i in map.BuildingsData and tiles[i].owner == self and tiles[i].level == 0):
-                self.money += map.BuildingsData[i]["price"] // 2
-                tiles[i].owner = None
-                tiles[i].monopoly = False
-                print(f"Player {self.number} sold {map.BuildingsData[i]['name']} for {map.BuildingsData[i]['price'] // 2} and has {self.money} money left.")
-            if(self.money >= 0):
-                return 0
-        if(self.money<0):
-            self.bankrupt = True    
-            self.money = -1  
-            print(f"Player {self.number} is bankrupt.")
-
     def checkBankruptcy(self, tiles):
-        if(self.money <0):
-            self.sell(tiles)
+        for tile in self.ownedBuildings(tiles):
+            if self.money >= 0:
+                return
+
+            while tile.level > 0 and self.money < 0:
+                tile.level -= 1
+                self.money += map.BuildingsData[tile.number]["house_cost"] // 2
+                print(f"Player {self.number} sold house on {tile.name} and has {self.money} money left.")
+
+            if self.money < 0:
+                self.money += tile.price // 2
+                tile.owner = None
+                print(f"Player {self.number} sold {tile.name} for {tile.price // 2} and has {self.money} money left.")
+                for t in tiles:
+                    if isinstance(t, Building) and t.group == tile.group:
+                        t.monopoly = False
+                    
+        if self.money < 0:
+            self.bankrupt = True
+            self.money = -1
+            print(f"Player {self.number} is bankrupt.")
 
 #Define Tile class
 class Tile:
